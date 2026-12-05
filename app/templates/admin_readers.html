@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}读者管理 · 智能图书馆{% endblock %}
+{% block content %}
+<h1>读者管理</h1>
+<p class="sub">冻结账号会立刻影响登录与借阅校验（服务端生效，不只是界面隐藏）。</p>
+<div class="card" style="padding:0">
+<table>
+  <thead><tr><th>ID</th><th>姓名</th><th>读者证</th><th>类型</th><th>账号</th><th>上限</th><th>当前在借</th><th>信用分</th><th>状态</th><th style="width:110px">操作</th></tr></thead>
+  <tbody>
+  {% for r in readers %}
+    <tr>
+      <td>{{ r.id }}</td>
+      <td>{{ r.name }}</td>
+      <td>{{ r.card_no }}</td>
+      <td>{{ '教师' if r.reader_type == 'teacher' else '学生' }}</td>
+      <td>{{ r.username }}</td>
+      <td>{{ r.max_borrow }}</td>
+      <td>{{ r.open_count }}</td>
+      <td>{{ r.credit }}</td>
+      <td>{% if r.user_status == 'active' %}<span class="badge badge-ok">正常</span>{% else %}<span class="badge badge-err">冻结</span>{% endif %}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin.freeze_reader', reader_id=r.id) }}">
+          <button class="btn btn-ghost btn-sm" type="submit">{{ '冻结' if r.user_status == 'active' else '恢复' }}</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

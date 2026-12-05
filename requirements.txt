@@ -1,0 +1,7 @@
+flask>=3.0
+pyseekdb==1.4.0.post1
+sentence-transformers==6.1.0
+numpy>=2.0
+# torch 请按 CPU 版安装，避免下载 CUDA 依赖：
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+pytest>=8.0

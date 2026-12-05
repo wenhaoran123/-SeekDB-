@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}管理台 · 智能图书馆{% endblock %}
+{% block content %}
+<h1>管理台</h1>
+<p class="sub">业务统计来自 SQLite 聚合查询；向量索引状态由 book_index 台账维护。</p>
+
+<div class="grid grid-4">
+  <div class="kpi"><div class="value">{{ summary.books }}</div><div class="label">图书种类</div></div>
+  <div class="kpi"><div class="value">{{ summary.copies }}</div><div class="label">馆藏册数</div></div>
+  <div class="kpi"><div class="value">{{ summary.open_borrows }}</div><div class="label">在借记录</div></div>
+  <div class="kpi"><div class="value">{{ summary.overdue }}</div><div class="label">逾期未还</div></div>
+</div>
+
+<div class="grid grid-4" style="margin-top:14px">
+  <div class="kpi"><div class="value">{{ summary.readers }}</div><div class="label">读者数</div></div>
+  <div class="kpi"><div class="value">{{ summary.borrow_total }}</div><div class="label">累计借阅次数</div></div>
+  <div class="kpi"><div class="value">{{ summary.copies - summary.open_borrows }}</div><div class="label">在馆册数</div></div>
+  <div class="kpi">
+    <form method="post" action="{{ url_for('admin.sync_index') }}">
+      <button class="btn btn-sm" type="submit">重建向量索引</button>
+    </form>
+    <div class="label" style="margin-top:6px">图书批量变更后使用</div>
+  </div>
+</div>
+
+<h2>热门图书（借阅次数 Top 8）</h2>
+<div class="card" style="padding:0">
+<table>
+  <thead><tr><th style="width:60px">排名</th><th>书名</th><th>类别</th><th style="width:120px">借阅次数</th></tr></thead>
+  <tbody>
+  {% for r in popular %}
+    <tr><td>{{ loop.index }}</td><td>{{ r.title }}</td><td>{{ r.category_name }}</td><td>{{ r.borrow_times }}</td></tr>
+  {% else %}
+    <tr><td colspan="4" class="empty">暂无借阅数据</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>类别借阅分布（聚合统计）</h2>
+<div class="card" style="padding:0">
+<table>
+  <thead><tr><th>类别</th><th>图书种类</th><th>馆藏册数</th><th>累计借阅</th></tr></thead>
+  <tbody>
+  {% for r in category %}
+    <tr><td>{{ r.name }}</td><td>{{ r.book_kinds }}</td><td>{{ r.copies }}</td><td>{{ r.borrow_times }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>逾期未还</h2>
+<div class="card" style="padding:0">
+<table>
+  <thead><tr><th>记录号</th><th>图书</th><th>读者</th><th>读者证</th><th>应还日期</th><th>逾期天数</th></tr></thead>
+  <tbody>
+  {% for r in overdue %}
+    <tr><td>#{{ r.id }}</td><td>{{ r.title }}</td><td>{{ r.reader_name }}</td><td>{{ r.card_no }}</td><td>{{ r.due_date }}</td><td><span class="badge badge-err">{{ r.overdue_days }}</span></td></tr>
+  {% else %}
+    <tr><td colspan="6" class="empty">当前没有逾期记录</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>读者借阅排行</h2>
+<div class="card" style="padding:0">
+<table>
+  <thead><tr><th>读者</th><th>读者证</th><th>类型</th><th>累计借阅</th><th>当前在借</th></tr></thead>
+  <tbody>
+  {% for r in readers %}
+    <tr><td>{{ r.name }}</td><td>{{ r.card_no }}</td><td>{{ '教师' if r.reader_type == 'teacher' else '学生' }}</td><td>{{ r.borrow_times }}</td><td>{{ r.open_count }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>最近操作审计</h2>
+<div class="card" style="padding:0">
+<table>
+  <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>详情</th></tr></thead>
+  <tbody>
+  {% for r in audit %}
+    <tr><td>{{ r.created_at }}</td><td>{{ r.username or '—' }}</td><td>{{ r.action }}</td><td>{{ r.entity }}#{{ r.entity_id or '' }}</td><td>{{ r.detail }}</td></tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">暂无日志</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

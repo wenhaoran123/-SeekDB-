@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}操作审计 · 智能图书馆{% endblock %}
+{% block content %}
+<h1>操作审计</h1>
+<p class="sub">关键业务动作与业务变更在同一事务中写入，便于验收时核对数据变化来源。</p>
+<div class="card" style="padding:0">
+<table>
+  <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>详情</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr><td>{{ r.created_at }}</td><td>{{ r.username or '—' }}</td><td>{{ r.action }}</td><td>{{ r.entity }}#{{ r.entity_id or '' }}</td><td>{{ r.detail }}</td></tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">暂无日志</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

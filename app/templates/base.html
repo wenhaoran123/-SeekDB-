@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}智能图书馆管理系统{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('books.book_list') }}">
+    <span class="brand-mark">图</span> 智能图书馆
+  </a>
+  {% if current_user %}
+  <nav class="nav">
+    <a href="{{ url_for('books.semantic_search') }}">智能找书</a>
+    <a href="{{ url_for('books.book_list') }}">图书目录</a>
+    <a href="{{ url_for('books.my_borrows') }}">我的借阅</a>
+    {% if current_user.role == 'admin' %}
+      <a href="{{ url_for('admin.dashboard') }}">管理台</a>
+      <a href="{{ url_for('admin.book_list') }}">图书维护</a>
+      <a href="{{ url_for('admin.borrow_new') }}">办理借书</a>
+      <a href="{{ url_for('admin.borrow_list') }}">借阅流水</a>
+      <a href="{{ url_for('admin.reader_list') }}">读者</a>
+    {% endif %}
+  </nav>
+  <div class="userbox">
+    <span class="role role-{{ current_user.role }}">{{ '管理员' if current_user.role == 'admin' else '读者' }}</span>
+    <span class="username">{{ current_user.display_name }}</span>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <button class="linklike" type="submit">退出</button>
+    </form>
+  </div>
+  {% endif %}
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-area">
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<main class="container">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  数据库系统课程综合实验 · 智能图书馆管理系统 · SQLite 负责业务与事务，SeekDB 负责语义检索
+</footer>
+</body>
+</html>

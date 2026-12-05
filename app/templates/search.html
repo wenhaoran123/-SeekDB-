@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}智能找书 · 智能图书馆{% endblock %}
+{% block content %}
+<h1>智能找书</h1>
+<p class="sub">用自然语言描述需求，系统用 BGE 编码后交给 SeekDB 做向量检索，再回关系库补充馆藏状态。</p>
+
+<form class="filters" method="get">
+  <label class="field" style="flex:1;min-width:320px">需求描述
+    <input type="search" name="q" value="{{ q }}" placeholder="例如：推荐有关人工智能与未来社会的科幻小说" style="width:100%">
+  </label>
+  <label class="field">类别过滤
+    <select name="category_id">
+      <option value="">不限</option>
+      {% for c in categories %}
+      <option value="{{ c.id }}" {% if category_id|string == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field">可借状态
+    <select name="available">
+      <option value="">不限</option>
+      <option value="1" {% if only_available %}selected{% endif %}>仅在架可借</option>
+    </select>
+  </label>
+  <label class="field">Top-K
+    <select name="top_k">
+      {% for k in [10, 20, 30] %}
+      <option value="{{ k }}" {% if top_k == k %}selected{% endif %}>{{ k }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="btn" type="submit">检索</button>
+</form>
+
+{% if error %}<div class="flash flash-error">{{ error }}</div>{% endif %}
+
+{% if q and results %}
+<p class="sub">命中 {{ results|length }} 条，向量检索耗时 {{ '%.0f'|format(elapsed) }} ms，按 L2 距离升序排列。</p>
+<div class="card" style="padding:0">
+  <table>
+    <thead>
+      <tr><th style="width:48px">排名</th><th>图书</th><th>类别 / 作者</th><th style="width:120px">匹配度</th><th style="width:110px">馆藏</th><th style="width:80px"></th></tr>
+    </thead>
+    <tbody>
+    {% for item in results %}
+      <tr>
+        <td class="rank">{{ loop.index }}</td>
+        <td>
+          <a href="{{ url_for('books.book_detail', book_id=item.book.id) }}"><strong>{{ item.book.title }}</strong></a>
+          <div class="book-summary">{{ item.book.summary }}</div>
+        </td>
+        <td>{{ item.book.category_name }}<div class="book-meta">{{ item.book.authors or '—' }}</div></td>
+        <td>余弦 {{ '%.3f'|format(item.cosine) }}<div class="score">L2={{ '%.4f'|format(item.distance) }}</div></td>
+        <td>
+          {% if item.book.status == 'available' and item.book.available_copies > 0 %}
+            <span class="badge badge-ok">可借 {{ item.book.available_copies }}</span>
+          {% elif item.book.status == 'offline' %}
+            <span class="badge badge-off">已下架</span>
+          {% else %}
+            <span class="badge badge-warn">已借完</span>
+          {% endif %}
+        </td>
+        <td><a class="btn btn-ghost btn-sm" href="{{ url_for('books.book_detail', book_id=item.book.id) }}">详情</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% elif q and not error %}
+<div class="empty">没有检索到相关图书</div>
+{% endif %}
+{% endblock %}

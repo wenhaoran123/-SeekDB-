@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}图书维护 · 智能图书馆{% endblock %}
+{% block content %}
+<h1>图书维护 <a class="btn btn-sm" href="{{ url_for('admin.book_new') }}">+ 新增图书</a></h1>
+<form class="filters" method="get">
+  <label class="field">关键词
+    <input type="search" name="q" value="{{ keyword }}" placeholder="书名 / 作者 / ISBN">
+  </label>
+  <button class="btn" type="submit">查询</button>
+</form>
+
+<div class="card" style="padding:0">
+<table>
+  <thead><tr><th>ID</th><th>书名</th><th>作者</th><th>类别</th><th>馆藏</th><th>可借</th><th>状态</th><th style="width:250px">操作</th></tr></thead>
+  <tbody>
+  {% for b in books %}
+    <tr>
+      <td>{{ b.id }}</td>
+      <td><a href="{{ url_for('books.book_detail', book_id=b.id) }}">{{ b.title }}</a><div class="book-meta">{{ b.isbn }}</div></td>
+      <td>{{ b.authors or '—' }}</td>
+      <td>{{ b.category_name }}</td>
+      <td>{{ b.total_copies }}</td>
+      <td>{{ b.available_copies }}</td>
+      <td>{% if b.status == 'available' %}<span class="badge badge-ok">在架</span>{% else %}<span class="badge badge-off">下架</span>{% endif %}</td>
+      <td>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.book_edit', book_id=b.id) }}">编辑</a>
+        <form class="inline" method="post" action="{{ url_for('admin.book_toggle', book_id=b.id) }}">
+          <button class="btn btn-ghost btn-sm" type="submit">{{ '下架' if b.status == 'available' else '上架' }}</button>
+        </form>
+        <form class="inline" method="post" action="{{ url_for('admin.book_delete', book_id=b.id) }}"
+              onsubmit="return confirm('确认删除《{{ b.title }}》？存在历史借阅时将转为下架。');">
+          <button class="btn btn-danger btn-sm" type="submit">删除</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<div class="pager">
+  {% if page > 1 %}<a href="{{ url_for('admin.book_list', q=keyword, page=page-1) }}">上一页</a>{% endif %}
+  <span>第 {{ page }} / {{ pages }} 页，共 {{ total }} 种</span>
+  {% if page < pages %}<a href="{{ url_for('admin.book_list', q=keyword, page=page+1) }}">下一页</a>{% endif %}
+</div>
+{% endblock %}

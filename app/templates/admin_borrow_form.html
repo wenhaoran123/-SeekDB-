@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}办理借书 · 智能图书馆{% endblock %}
+{% block content %}
+<h1>办理借书（管理员代办）</h1>
+<p class="sub">按读者证号 + 图书编号办理。库存校验、借阅上限、重复借阅均在服务端事务内检查。</p>
+
+<form method="post" class="card">
+  <div class="grid grid-3">
+    <label class="field">读者证号
+      <input type="text" name="card_no" value="R2026001" required>
+    </label>
+    <label class="field">图书
+      <select name="book_id" required>
+        {% for b in books %}
+        <option value="{{ b.id }}">#{{ b.id }} {{ b.title }}（可借 {{ b.available_copies }}）</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+  <button class="btn" type="submit" style="margin-top:10px">确认借出</button>
+</form>
+{% endblock %}

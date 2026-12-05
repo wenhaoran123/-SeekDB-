@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · 智能图书馆{% endblock %}
+{% block content %}
+<div class="card" style="text-align:center;padding:50px 20px">
+  <h1 style="font-size:40px;color:var(--blue)">{{ code }}</h1>
+  <p class="sub">{{ message }}</p>
+  <a class="btn" href="{{ url_for('books.book_list') }}">返回图书目录</a>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}登录 · 智能图书馆{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <div class="card">
+    <h1>智能图书馆</h1>
+    <p class="hint">管理员 admin ／ 读者 reader01，演示密码 123456</p>
+    <form method="post">
+      <input type="text" name="username" placeholder="用户名" required autofocus>
+      <input type="password" name="password" placeholder="密码" required>
+      <button class="btn" type="submit">登录</button>
+    </form>
+  </div>
+  <p class="hint">业务数据由 SQLite 管理，智能找书由 SeekDB 向量检索提供</p>
+</div>
+{% endblock %}

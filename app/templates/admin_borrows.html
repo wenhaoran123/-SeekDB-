@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}借阅流水 · 智能图书馆{% endblock %}
+{% block content %}
+<h1>借阅流水</h1>
+<form class="filters" method="get">
+  <label class="field">状态
+    <select name="status">
+      <option value="">全部</option>
+      <option value="borrowed" {% if status == 'borrowed' %}selected{% endif %}>在借</option>
+      <option value="returned" {% if status == 'returned' %}selected{% endif %}>已归还</option>
+      <option value="lost" {% if status == 'lost' %}selected{% endif %}>丢失</option>
+    </select>
+  </label>
+  <button class="btn" type="submit">筛选</button>
+  <a class="btn btn-ghost" href="{{ url_for('admin.borrow_new') }}">办理借书</a>
+</form>
+
+<div class="card" style="padding:0">
+<table>
+  <thead><tr><th>记录号</th><th>图书</th><th>读者</th><th>借出</th><th>应还</th><th>归还</th><th>状态</th><th>罚金</th><th style="width:130px">操作</th></tr></thead>
+  <tbody>
+  {% for b in borrows %}
+    <tr>
+      <td>#{{ b.id }}</td>
+      <td>{{ b.title }}</td>
+      <td>{{ b.reader_name }}<div class="book-meta">{{ b.card_no }}</div></td>
+      <td>{{ b.borrow_date }}</td>
+      <td>{{ b.due_date }}{% if b.status == 'borrowed' and b.overdue_days > 0 %}<div class="book-meta" style="color:var(--err)">逾期 {{ b.overdue_days }} 天</div>{% endif %}</td>
+      <td>{{ b.return_date or '—' }}</td>
+      <td>
+        {% if b.status == 'borrowed' %}<span class="badge badge-ok">在借</span>
+        {% elif b.status == 'returned' %}<span class="badge badge-off">已还</span>
+        {% else %}<span class="badge badge-err">丢失</span>{% endif %}
+      </td>
+      <td>{{ '%.2f'|format(b.fine) }}</td>
+      <td>
+        {% if b.status == 'borrowed' %}
+        <form class="inline" method="post" action="{{ url_for('books.return_book', borrow_id=b.id) }}">
+          <button class="btn btn-sm" type="submit">归还</button>
+        </form>
+        <form class="inline" method="post" action="{{ url_for('admin.mark_lost', borrow_id=b.id) }}"
+              onsubmit="return confirm('确认标记为丢失？将按书价 + 逾期罚金计算赔偿。');">
+          <button class="btn btn-danger btn-sm" type="submit">丢失</button>
+        </form>
+        {% else %}—{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
